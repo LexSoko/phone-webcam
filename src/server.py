@@ -89,7 +89,7 @@ def frame():
     global _latest_frame
 
     raw = request.get_data()
-
+   
     if not raw:
         return "Empty frame", 400
 
@@ -185,7 +185,7 @@ def webcam_loop(gui):
                 )
 
             else:
-
+                #print(f"frame.shape = {frame.shape}")
                 if frame.shape[:2] != (height, width):
                     frame = cv2.resize(
                         frame,

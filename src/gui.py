@@ -6,7 +6,19 @@ import socket
 import json
 import sys
 import ttkbootstrap as ttk
-from ttkbootstrap.constants import *
+from ttkbootstrap.constants import (
+    X,
+    W,
+    E,
+    SUCCESS,
+    OUTLINE,
+    RIGHT,
+    LEFT,
+    TOP,
+    BOTH,
+    SECONDARY
+    
+)
 import socket
 
 from folder import (
@@ -21,13 +33,24 @@ class SettingsWindow:
     def __init__(self, default_config: dict):
         self.defaults = default_config
         self.config = load_config(default_config)
+        self.mainsize=(900,700)
+        self.root = ttk.Window(
+            title="Phone Webcam",
+            size=self.mainsize,
+            themename="darkly"
+            )
 
-        self.root = ttk.Window(themename="darkly")
-        self.root.title("Phone Webcam")
-        self.root.geometry("500x700")
-        self.root.resizable(False, False)
+        self.bar_ratio = 0.4
+        self.cardSize={
+            "width":int(self.mainsize[0]*self.bar_ratio),
+            "height":self.mainsize[1]
+        }
+        self.dataSize =  {
+            "width":int(self.mainsize[0]*(1-self.bar_ratio)),
+            "height":self.mainsize[1]
+        }
+        #self.root.resizable(False, False)
         
-  
         header = ttk.Frame(self.root, padding=16)
         header.pack(fill=X)
 
@@ -38,9 +61,16 @@ class SettingsWindow:
         ttk.Label(header, text="Stream your phone camera as a webcam on your PC",
                   foreground="#aaa").pack(anchor=W, pady=(0, 16))
 
-  
-        card = ttk.Labelframe(self.root, text="Settings", padding=16)
-        card.pack(fill=X, padx=16, pady=8)
+        
+        card = ttk.Labelframe(self.root,**self.cardSize, text="Settings", padding=16)
+        card.pack(side="left", padx=16, pady=8)
+    
+        datamonitor = ttk.Labelframe(self.root, **self.dataSize,text="Data Monitor", padding=10)
+        datamonitor.pack(side="right",padx=16, pady=8)
+
+        self.frame_stat_plot = self._data_plot(datamonitor)
+        self.audio_stat_plot = self._data_plot(datamonitor)
+        #self.audio_stat_plot2 = self._data_plot(datamonitor)
 
         self.width_var = tk.StringVar(value=str(self.config["width"]))
         self.height_var = tk.StringVar(value=str(self.config["height"]))
@@ -53,9 +83,9 @@ class SettingsWindow:
                         [self.fps_var])
         self._build_row(card, "Quality", "JPEG quality (0.3-1.0)",
                         [self.quality_var])
-
+        
         apply_btn = ttk.Button(
-            self.root,
+            card,
             text="Apply",
             bootstyle=(SUCCESS, OUTLINE),
             command=self._apply
@@ -69,8 +99,8 @@ class SettingsWindow:
         apply_btn.pack(pady=16)
 
      
-        url_frame = ttk.Frame(self.root, padding=12)
-        url_frame.pack(fill=X, padx=16, pady=4)
+        url_frame = ttk.Frame(card, padding=12)
+        url_frame.pack(side="bottom", padx=16, pady=4)
 
         ttk.Label(url_frame, text="open this on your phone:",
                   font=ttk.Font(size=9), foreground="#888").pack(anchor=W)
@@ -87,11 +117,11 @@ class SettingsWindow:
 
        
         self.status_var = tk.StringVar(value="● Stopped")
-        ttk.Label(self.root, textvariable=self.status_var,
+        ttk.Label(card, textvariable=self.status_var,
                   font=ttk.Font(size=9), foreground="#f0a").pack(pady=8)
 
        
-        ttk.Button(self.root, text="Open config folder",
+        ttk.Button(card, text="Open config folder",
                    bootstyle="link", command=self._open_config).pack(pady=4)
 
       
@@ -116,7 +146,40 @@ class SettingsWindow:
             e = ttk.Entry(info_frame, textvariable=v, bootstyle="secondary")
             e.pack(fill=X, side=TOP, pady=2)
             entries.append(e)
+    
+    def _data_plot(self, parent, xlabel=None,ylabel=None):
 
+        plot = ttk.Canvas(
+            parent,
+            width= parent.winfo_reqwidth(), 
+            height=parent.winfo_reqheight()*0.2,
+            bg="grey33",
+            highlightthickness=1,
+            highlightcolor="aqua",
+            autostyle=False,
+            takefocus=True
+            )
+        plot.pack(padx=5,pady=5)
+        
+        plot.create_text(
+            plot.winfo_reqwidth()/2,
+            plot.winfo_reqheight()/2,
+            text="No Data",
+            state="normal",
+            fill="aqua",
+            font=ttk.Font(size=20, weight="bold")
+              )
+        
+        return plot
+
+    def _print_log(self,message):
+        sep = "-"*(len(message)+4)
+        print(sep)
+        print(f">|{message}|<")
+        print(sep)
+
+    def _get_frame_data(self,img):
+        return
     def _apply(self):
 
         try:
