@@ -136,7 +136,8 @@ def audio_debug():
         print(f"audio chunk: {len(chunk)} samples, RMS={rms:.0f}, total={total}")
 
 def webcam_loop(gui):
-
+    #change here 
+    v2 = True
     cam = None
     current_key = None
 
